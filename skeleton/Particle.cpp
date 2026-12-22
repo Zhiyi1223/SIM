@@ -41,13 +41,17 @@ void Particle::integrate(double t)
 
 void Particle::integrateEuler(double t)
 {
+    //restar tiempo de vida
+    lifeTime -= static_cast<float>(t);
+    //calcular aceleracion teniendo en cuenta las fuerzas
+    Vector3D finalAcc = acc + forceAcc * (1.0f / mass);
+
     //actualizar posicion
     pose.p += PxVec3(vel) * t;
-    //y velocidad
-    vel += acc * t;
-    //aplicar damping
+    // Despues actualizar velocidad
+    vel += finalAcc * t;
     vel = vel * std::pow(damping, t);
-
+    clearForces();
     acc = 0;
 }
 

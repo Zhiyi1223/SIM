@@ -27,6 +27,7 @@
 #include "P12S.h"
 #include "P2S.h"
 #include "P3S.h"
+#include "P4S.h"
 #include "DemoWind.h"
 #include "Particle.h"
 
@@ -113,10 +114,11 @@ void initPhysics(bool interactive)
 	SceneManager::instance().registerScene<P12S>("P12S");
 	SceneManager::instance().registerScene<P2S>("P2S");
 	SceneManager::instance().registerScene<P3S>("P3S");
+	SceneManager::instance().registerScene<P4S>("P4S");
 	SceneManager::instance().registerScene<DemoWind>("DemoWind");
 
 	// Cargar la escena inicial
-	SceneManager::instance().changeScene("DemoWind");
+	SceneManager::instance().changeScene("P4S");
 
 	gParticle = new Particle(Vector3D(0.0f, 0.0f, 0.0f),Vector3D(1.0f, 0.0f, 0.0f), Vector3D(0.0f,3.0f, 0.0f), 0.5f);
 	

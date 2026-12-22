@@ -44,7 +44,14 @@ void ParticleSystem::update(float dt)
             p->applyForceGenerator(*generator, dt);
         }
 
-        p->integrateEulerSemiImplicit(dt);
+        if (useEulerExplicit)
+        {
+            p->integrateEuler(dt);
+        }
+        else
+        {
+            p->integrateEulerSemiImplicit(dt);
+        }
 
         Vector3D pos = p->getPosition();
 
@@ -140,4 +147,19 @@ void ParticleSystem::deactivateParticleGenerator(ParticleGenerator* generator)
         else
             i++;
     }
+}
+
+void ParticleSystem::setEulerExplicit(bool enabled)
+{
+    useEulerExplicit = enabled;
+}
+
+void ParticleSystem::clearParticles()
+{
+    for (Particle* p : particles)
+    {
+        delete p;
+    }
+
+    particles.clear();
 }

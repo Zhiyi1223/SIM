@@ -28,6 +28,9 @@
     <ClCompile Include="TornadoGenerator.cpp" />
     <ClCompile Include="ExplosionGenerator.cpp" />
     <ClCompile Include="DemoWind.cpp" />
+    <ClCompile Include="AnchoredSpringForceGenerator.cpp" />
+    <ClCompile Include="P4S.cpp" />
+    <ClCompile Include="TemporalForceGenerator.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="core.hpp" />
@@ -58,6 +61,9 @@
     <ClInclude Include="TornadoGenerator.h" />
     <ClInclude Include="ExplosionGenerator.h" />
     <ClInclude Include="DemoWind.h" />
+    <ClInclude Include="AnchoredSpringForceGenerator.h" />
+    <ClInclude Include="P4S.h" />
+    <ClInclude Include="TemporalForceGenerator.h" />
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Render">

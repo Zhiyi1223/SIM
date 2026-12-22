@@ -4,6 +4,7 @@
 #include "P12S.h"
 #include "P2S.h"
 #include "P3S.h"
+#include "P4S.h"
 #include "DemoWind.h"
 #include <iostream>
 
@@ -74,6 +75,10 @@ void SceneManager::keyPress(unsigned char key, const physx::PxTransform& cameraT
     }
     if (key == '4') {
         changeScene("P3S");
+        return;
+    }
+    if (key == '5') {
+        changeScene("P4S");
         return;
     }
     if (key == 'd') {

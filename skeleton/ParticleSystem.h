@@ -24,13 +24,18 @@ public:
     void activateParticleGenerator(ParticleGenerator* generator);
     void deactivateParticleGenerator(ParticleGenerator* generator);
 
+    // Practica 4
+    void setEulerExplicit(bool enabled);
+    void clearParticles();
+
 private:
     std::vector<Particle*> particles;
 
     //p3
     std::vector<ForceGenerator*> forceGenerators;
     Vector3D acceleration;
-
     std::vector<ParticleGenerator*> particleGenerators;
+
+    bool useEulerExplicit = false;
 };
 
