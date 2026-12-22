@@ -29,21 +29,18 @@ void ParticleSystem::update(float dt)
         generator->update(*this, dt);
     }
 
-    int i = 0;
-    //Para quedarnos en la misma pos cuando eliminamos un elemento 
-    // y avanzar unicamente cuando conservamos la particla
-    while (i < particles.size())
+    for (Particle* p : particles)
     {
-        Particle* p = particles[i];
-
-        // Aplicar la aceleracion directa configurada en el sistema
         p->setAcc(acceleration);
-        // Aplicar todos los generadores activos a esta particula
+
         for (ForceGenerator* generator : forceGenerators)
         {
             p->applyForceGenerator(*generator, dt);
         }
+    }
 
+    for (Particle* p : particles)
+    {
         if (useEulerExplicit)
         {
             p->integrateEuler(dt);
@@ -52,18 +49,26 @@ void ParticleSystem::update(float dt)
         {
             p->integrateEulerSemiImplicit(dt);
         }
+    }
 
-        Vector3D pos = p->getPosition();
+    // 4. Eliminar particulas si corresponde
+    if (autoRemoveParticles)
+    {
+        int i = 0;
+        while (i < particles.size())
+        {
+            Particle* p = particles[i];
+            Vector3D pos = p->getPosition();
 
-        // eliminar por tiempo de vida o por salir del espacio
-        if (!p->isAlive() ||pos.y < -50 || pos.y > 30 ||pos.x < -30 || pos.x > 30 ||pos.z < -30 || pos.z > 30)
-        {
-            delete p;
-            particles.erase(particles.begin() + i);
-        }
-        else
-        {
-            i++;
+            if (!p->isAlive() ||pos.y < -50 || pos.y > 30 ||pos.x < -30 || pos.x > 30 ||pos.z < -30 || pos.z > 30)
+            {
+                delete p;
+                particles.erase(particles.begin() + i);
+            }
+            else
+            {
+                i++;
+            }
         }
     }
 }
@@ -162,4 +167,9 @@ void ParticleSystem::clearParticles()
     }
 
     particles.clear();
+}
+
+void ParticleSystem::setAutoRemoveParticles(bool enabled)
+{
+    autoRemoveParticles = enabled;
 }

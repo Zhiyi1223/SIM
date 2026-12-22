@@ -27,6 +27,7 @@ public:
     // Practica 4
     void setEulerExplicit(bool enabled);
     void clearParticles();
+    void setAutoRemoveParticles(bool enabled);
 
 private:
     std::vector<Particle*> particles;
@@ -37,5 +38,6 @@ private:
     std::vector<ParticleGenerator*> particleGenerators;
 
     bool useEulerExplicit = false;
+    bool autoRemoveParticles = true;
 };
 

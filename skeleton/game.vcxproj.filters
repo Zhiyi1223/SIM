@@ -31,6 +31,8 @@
     <ClCompile Include="AnchoredSpringForceGenerator.cpp" />
     <ClCompile Include="P4S.cpp" />
     <ClCompile Include="TemporalForceGenerator.cpp" />
+    <ClCompile Include="SpringForceGenerator.cpp" />
+    <ClCompile Include="ElasticForceGenerator.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="core.hpp" />
@@ -64,6 +66,8 @@
     <ClInclude Include="AnchoredSpringForceGenerator.h" />
     <ClInclude Include="P4S.h" />
     <ClInclude Include="TemporalForceGenerator.h" />
+    <ClInclude Include="SpringForceGenerator.h" />
+    <ClInclude Include="ElasticForceGenerator.h" />
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Render">
