@@ -262,6 +262,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="AnchoredSpringForceGenerator.cpp" />
+    <ClCompile Include="BuoyancyGenerator.cpp" />
     <ClCompile Include="callbacks.cpp" />
     <ClCompile Include="DemoWind.cpp" />
     <ClCompile Include="ElasticForceGenerator.cpp" />
@@ -292,6 +293,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AnchoredSpringForceGenerator.h" />
+    <ClInclude Include="BuoyancyGenerator.h" />
     <ClInclude Include="callbacks.hpp" />
     <ClInclude Include="core.hpp" />
     <ClInclude Include="DemoWind.h" />

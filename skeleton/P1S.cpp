@@ -41,7 +41,7 @@ void P1S::keyPress(unsigned char key,
 {
     PX_UNUSED(cameraTransform);
 
-    if (key == 'i')
+    /*if (key == 'i')
     {
         mIntegrator = 0;
         std::cout << "Integrador normal" << std::endl;
@@ -60,6 +60,6 @@ void P1S::keyPress(unsigned char key,
     {
         mIntegrator = 3;
         std::cout << "Verlet" << std::endl;
-    }
+    }*/
 }
 

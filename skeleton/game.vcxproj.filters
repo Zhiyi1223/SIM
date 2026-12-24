@@ -33,6 +33,7 @@
     <ClCompile Include="TemporalForceGenerator.cpp" />
     <ClCompile Include="SpringForceGenerator.cpp" />
     <ClCompile Include="ElasticForceGenerator.cpp" />
+    <ClCompile Include="BuoyancyGenerator.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="core.hpp" />
@@ -68,6 +69,7 @@
     <ClInclude Include="TemporalForceGenerator.h" />
     <ClInclude Include="SpringForceGenerator.h" />
     <ClInclude Include="ElasticForceGenerator.h" />
+    <ClInclude Include="BuoyancyGenerator.h" />
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Render">

@@ -20,6 +20,15 @@ Particle::Particle(Vector3D Pos, Vector3D Vel, Vector3D Acc,float Damping, float
     }
 }
 
+Particle::Particle(Vector3D Pos, Vector3D Vel, Vector3D Acc,float Damping, float LifeTime,Vector3D HalfExtents, Vector4 Color)
+    : Particle(Pos, Vel, Acc, Damping,LifeTime, 0.5f, Color, false)
+{
+    isBox = true;
+    halfExtents = HalfExtents;
+
+    rebuildBoxRenderItem();
+}
+
 Particle::~Particle()
 {
     if (renderItem != nullptr)
@@ -144,4 +153,43 @@ Particle* Particle::clone(Vector3D newPosition, Vector3D newVelocity) const
     p->setMass(mass);
 
     return p;
+}
+
+void Particle::rebuildBoxRenderItem()
+{
+    if (renderItem != nullptr)
+    {
+        renderItem->release();
+        renderItem = nullptr;
+    }
+
+    PxShape* shape = CreateShape(PxBoxGeometry(halfExtents.x,halfExtents.y,halfExtents.z));
+
+    if (shape != nullptr)
+    {
+        renderItem = new RenderItem(shape, &pose, color);
+        shape->release();
+    }
+}
+Vector3D Particle::getHalfExtents() const
+{
+    return halfExtents;
+}
+
+float Particle::getVolume() const
+{
+    return 8.0f * halfExtents.x *halfExtents.y * halfExtents.z;
+}
+
+float Particle::getHeight() const
+{
+    return 2.0f * halfExtents.y;
+}
+void Particle::setBoxSize(Vector3D newHalfExtents)
+{
+    if (isBox &&newHalfExtents.x > 0 &&newHalfExtents.y > 0 &&newHalfExtents.z > 0)
+    {
+        halfExtents = newHalfExtents;
+        rebuildBoxRenderItem();
+    }
 }

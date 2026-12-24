@@ -5,6 +5,7 @@
 #include "TemporalForceGenerator.h"
 #include "SpringForceGenerator.h"
 #include "ElasticForceGenerator.h"
+#include "BuoyancyGenerator.h"
 #include "WindGenerator.h"
 
 class P4S :
@@ -45,7 +46,7 @@ private:
     // Tipo de demostracion actual
     enum DemoType
     {
-        ANCHORED,SPRING,ELASTIC,SLINKY
+        ANCHORED,SPRING,ELASTIC,SLINKY, FLOATING
     };
     DemoType currentDemo = ANCHORED;
 
@@ -60,5 +61,25 @@ private:
     void resetDemo();
 
     void changeK(float amount);
+
+    //act 3 Flotacion
+    BuoyancyGenerator buoyancy;
+
+    Particle* floatingParticle = nullptr;
+
+    // agua
+    physx::PxTransform waterPose;
+    RenderItem* waterRenderItem = nullptr;
+
+    //config del objeto
+    float floatingMass = 4800.0f;
+    float boxSize = 1.0f;
+
+    //Metodos de flotacion
+    void createFloatDemo();
+    void changeFloatingMass(float amount);
+    void changeFloatingVolume(float amount);
+    void changeLiquid(float density, float drag);
+    void printFloatingInfo();
 };
 

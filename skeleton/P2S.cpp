@@ -54,7 +54,7 @@ void P2S::keyPress(unsigned char key,
 {
     PX_UNUSED(camera);
 
-    switch (key)
+    /*switch (key)
     {
     case 'F':
         enableFountain = !enableFountain;
@@ -85,5 +85,5 @@ void P2S::keyPress(unsigned char key,
             system.deactivateParticleGenerator(&niebla);
 
         break;
-    }
+    }*/
 }

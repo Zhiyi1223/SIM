@@ -120,7 +120,7 @@ void P3S::cleanup()
 void P3S::keyPress(unsigned char key,const physx::PxTransform& camera)
 {
     PX_UNUSED(camera);
-    switch (key)
+    /*switch (key)
     {
     case 'g':
         enableGravity = !enableGravity;
@@ -173,5 +173,5 @@ void P3S::keyPress(unsigned char key,const physx::PxTransform& camera)
         explosion.beginExplosion();
         std::cout << "BOOM!" << std::endl;
         break;
-    }
+    }*/
 }

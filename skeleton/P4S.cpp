@@ -5,7 +5,8 @@ using namespace physx;
 
 P4S::P4S(std::string name): Scene(name),
     anchorPosition(0, 10, 0), spring(100.0f, 3.0f, anchorPosition, 0.1f),anchorPose(PxTransform(anchorPosition)),
-    temporalForce(Vector3D(40, 0, 0), 0.3f),wind(Vector3D(10, 0, 0),Vector3D(-50, -100, -50),Vector3D(100, 150, 100),1.0f,0.0f)
+    temporalForce(Vector3D(40, 0, 0), 0.3f),wind(Vector3D(10, 0, 0),Vector3D(-50, -100, -50),Vector3D(100, 150, 100),1.0f,0.0f),
+    buoyancy(0.0f, 1000.0f, 15000.0f),waterPose(PxTransform(Vector3D(0, -0.05f, 0)))
 {
 }
 
@@ -93,6 +94,97 @@ void P4S::createSlinkyDemo()
         system.addForceGenerator(generator);
     }
 }
+void P4S::createFloatDemo()
+{
+    //superficie del agua
+    PxShape* shape = CreateShape(PxBoxGeometry(10.0f, 0.05f, 10.0f));
+
+    if (shape != nullptr)
+    {
+        waterRenderItem = new RenderItem(shape,&waterPose,Vector4(0.1f, 0.5f, 1.0f, 1.0f));
+        shape->release();
+    }
+
+    //objeto flotante
+    floatingParticle = new Particle(Vector3D(0, 4, 0),Vector3D(0, 0, 0),Vector3D(0, 0, 0),1.0f,100000.0f,Vector3D(boxSize, boxSize, boxSize),
+        Vector4(1.0f, 0.5f, 0.1f, 1.0f));
+
+    floatingParticle->setMass(floatingMass);
+    system.createParticle(floatingParticle);
+    system.addForceGenerator(&buoyancy);
+
+    printFloatingInfo();
+}
+
+void P4S::changeFloatingMass(float amount)
+{
+    if (floatingParticle != nullptr)
+    {
+        floatingMass += amount;
+
+        if (floatingMass < 100.0f)
+        {
+            floatingMass = 100.0f;
+        }
+
+        floatingParticle->setMass(floatingMass);
+        printFloatingInfo();
+    }
+}
+void P4S::changeFloatingVolume(float amount)
+{
+    if (floatingParticle != nullptr)
+    {
+        boxSize += amount;
+        if (boxSize < 0.5f)
+        {
+            boxSize = 0.5f;
+        }
+
+        floatingParticle->setBoxSize(Vector3D(boxSize, boxSize, boxSize));
+        printFloatingInfo();
+    }
+}
+
+void P4S::printFloatingInfo()
+{
+    if (floatingParticle != nullptr)
+    {
+        float mass = floatingParticle->getMass();
+        float volume = floatingParticle->getVolume();
+
+        float objectDensity = mass / volume;
+        float liquidDensity = buoyancy.getLiquidDensity();
+
+        std::cout << "\n===== FLOTACION =====\n";
+        std::cout << "Masa: " << mass << " kg\n";
+        std::cout << "Volumen: " << volume << " m3\n";
+
+        std::cout << "Densidad objeto: "<< objectDensity;
+        std::cout << "Densidad liquido: "<< liquidDensity;
+
+        if (objectDensity < liquidDensity)
+        {
+            std::cout << "Resultado esperado: Flotacion\n";
+        }
+        else if (objectDensity > liquidDensity)
+        {
+            std::cout << "Resultado esperado: Hundimiento\n";
+        }
+        else
+        {
+            std::cout << "Resultado esperado: Caso limite\n";
+        }
+    }
+}
+
+void P4S::changeLiquid(float density, float drag)
+{
+    buoyancy.setLiquidDensity(density);
+    buoyancy.setDrag(drag);
+
+    printFloatingInfo();
+}
 
 void P4S::update(double dt)
 {
@@ -109,6 +201,15 @@ void P4S::cleanup()
 
 void P4S::clearDemo()
 {
+    system.removeForceGenerator(&buoyancy);
+
+    floatingParticle = nullptr;
+
+    if (waterRenderItem != nullptr)
+    {
+        waterRenderItem->release();
+        waterRenderItem = nullptr;
+    }
     system.removeForceGenerator(&spring);
     system.removeForceGenerator(&wind);
     system.removeForceGenerator(&temporalForce);
@@ -137,7 +238,7 @@ void P4S::changeDemo(DemoType demo)
     enableWind = false;
 
     //gravedad inicial segun la demostracion
-    enableGravity = (demo == ANCHORED || demo == SLINKY);
+    enableGravity = (demo == ANCHORED || demo == SLINKY|| demo == FLOATING);
 
     resetDemo();
     switch (currentDemo)
@@ -156,6 +257,9 @@ void P4S::changeDemo(DemoType demo)
 
     case SLINKY:
         std::cout << "Demo: Slinky\n";
+        break;
+    case FLOATING:
+        std::cout << "Demo: Flotacion\n";
         break;
     }
 }
@@ -180,16 +284,26 @@ void P4S::resetDemo()
     case SLINKY:
         createSlinkyDemo();
         break;
+    case FLOATING:
+        createFloatDemo();
+        break;
     }
 
     if (enableGravity)
     {
-        system.setAcceleration(Vector3D(0, -10, 0));
+        if (currentDemo == FLOATING)
+        {
+            system.setAcceleration(Vector3D(0, -9.8f, 0));
+        }
+        else
+        {
+            system.setAcceleration(Vector3D(0, -10, 0));
+        }
     }
     else
     {
         system.setAcceleration(Vector3D(0, 0, 0));
-    }
+    } 
     system.addForceGenerator(&temporalForce);
 
     if (enableWind)
@@ -222,11 +336,11 @@ void P4S::keyPress(unsigned char key,
 
     switch (key)
     {
-    case 'a':
+    case 'n':
         changeDemo(ANCHORED);
         break;
 
-    case 's':
+    case 'm':
         changeDemo(SPRING);
         break;
 
@@ -237,22 +351,22 @@ void P4S::keyPress(unsigned char key,
     case 'k':
         changeDemo(SLINKY);
         break;
+    case 'h':
+        changeDemo(FLOATING);
+        break;
 
     case 'M':
         spring.setK(spring.getK() + 50.0f);
-
         std::cout << "K: "<< spring.getK() << std::endl;
         break;
 
     case 'N':
         spring.setK(spring.getK() - 50.0f);
-
         std::cout << "K: "<< spring.getK() << std::endl;
         break;
 
     case 'g':
         enableGravity = !enableGravity;
-
         if (enableGravity)
         {
             system.setAcceleration(Vector3D(0, -10, 0));
@@ -261,7 +375,6 @@ void P4S::keyPress(unsigned char key,
         {
             system.setAcceleration(Vector3D(0, 0, 0));
         }
-
         std::cout << "Gravedad: "<< (enableGravity ? "Activada" : "Desactivada")<< std::endl;
         break;
 
@@ -325,6 +438,54 @@ void P4S::keyPress(unsigned char key,
             slinkySpacing += 0.1f;
             resetDemo();
             std::cout << "Separacion: "<< slinkySpacing << std::endl;
+        }
+        break;
+
+        //disminuir masa    
+    case 'u':
+        if (currentDemo == FLOATING)
+        {
+            changeFloatingMass(-800.0f);
+        }
+        break;
+        //aumentar masa flotacion
+    case 'j':
+        if (currentDemo == FLOATING)
+        {
+            changeFloatingMass(800.0f);
+        }
+        break;
+        //aumentar y disminuir volumen
+    case 'p':
+        if (currentDemo == FLOATING)
+        {
+            changeFloatingVolume(-0.1f);
+        }
+        break;
+
+    case 'q':
+        if (currentDemo == FLOATING)
+        {
+            changeFloatingVolume(0.1f);
+        }
+        break;
+        // Aceite
+    case 'l':
+        if (currentDemo == FLOATING)
+        {
+            changeLiquid(900.0f, 30000.0f);
+
+            std::cout << "Liquido: Aceite\n";
+        }
+        break;
+
+        // Miel
+    case 'y':
+        if (currentDemo == FLOATING)
+        {
+            changeLiquid(1420.0f, 60000.0f);
+
+            std::cout << "Liquido: Miel\n";
         }
         break;
     }

@@ -34,6 +34,14 @@ public:
 	Particle* clone(Vector3D newPosition, Vector3D newVelocity) const;
 	void setAppearance(float newRadius, Vector4 newColor);
 
+	//p4 Particula con forma de Box
+	Particle(Vector3D Pos, Vector3D Vel, Vector3D Acc,float Damping, float LifeTime,Vector3D HalfExtents, Vector4 Color);
+
+	Vector3D getHalfExtents() const;
+	float getVolume() const;
+	float getHeight() const;
+	void setBoxSize(Vector3D newHalfExtents);
+
 private:
 	float lifeTime;
 
@@ -43,6 +51,12 @@ private:
 
 	float radius;
 	Vector4 color;
+
+	// P4
+	bool isBox = false;
+	Vector3D halfExtents = Vector3D(0.5f, 0.5f, 0.5f);
+
+	void rebuildBoxRenderItem();
 
 protected:
 	Vector3 vel;
