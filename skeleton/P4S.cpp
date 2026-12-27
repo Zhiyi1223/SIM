@@ -409,7 +409,7 @@ void P4S::keyPress(unsigned char key,
         std::cout << "Particula reiniciada" << std::endl;
         break;
 
-    case 'T':
+    case 'J':
         temporalForce.activate();
 
         std::cout << "Fuerza temporal activada" << std::endl;
@@ -480,7 +480,7 @@ void P4S::keyPress(unsigned char key,
         break;
 
         // Miel
-    case 'y':
+    case 'z':
         if (currentDemo == FLOATING)
         {
             changeLiquid(1420.0f, 60000.0f);

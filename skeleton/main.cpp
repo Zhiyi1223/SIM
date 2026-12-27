@@ -30,6 +30,8 @@
 #include "P4S.h"
 #include "DemoWind.h"
 #include "Particle.h"
+#include "Practica5/EscenaSolidosRigidos.h"
+#include "Practica5/EjerciciosCuaterniones.h"
 
 #include <foundation/PxSimpleTypes.h>
 #include <PxPhysicsVersion.h> // <- Macros for PhysX version checking
@@ -63,6 +65,10 @@ Particle* gParticle = nullptr;
 // Global variables for physics timing. We use a fixed timestep for physics simulation, and accumulate time to determine when to step the physics simulation.
 double gPhysicsTimeAccumulator = 0.0;
 const double gFixedTimestep = 1.0 / 60.0;
+
+//practica 5
+EscenaSolidosRigidos gEscenaP5;
+EjerciciosCuaterniones gEjerciciosP5;
 
 
 void initPhysics(bool interactive)
@@ -107,20 +113,24 @@ void initPhysics(bool interactive)
 	sceneDesc.filterShader = contactReportFilterShader;
 	sceneDesc.simulationEventCallback = &gContactReportCallback;
 	gScene = gPhysics->createScene(sceneDesc);
+
+	gEscenaP5.init(gPhysics, gScene);
+	gEjerciciosP5.init(gPhysics, gScene);
+
 	// Registrar las prácticas/escenas del curso
 	//SceneManager::instance().registerScene<EmptyScene>("EscenaVacia");
-	SceneManager::instance().registerScene<P0S_Scene>("P0S_Scene");
+	/*SceneManager::instance().registerScene<P0S_Scene>("P0S_Scene");
 	SceneManager::instance().registerScene<P1S>("P1S");
 	SceneManager::instance().registerScene<P12S>("P12S");
 	SceneManager::instance().registerScene<P2S>("P2S");
-	SceneManager::instance().registerScene<P3S>("P3S");
-	SceneManager::instance().registerScene<P4S>("P4S");
-	SceneManager::instance().registerScene<DemoWind>("DemoWind");
+	SceneManager::instance().registerScene<P3S>("P3S");*/
+	//SceneManager::instance().registerScene<P4S>("P4S");
+	//SceneManager::instance().registerScene<DemoWind>("DemoWind");
 
 	// Cargar la escena inicial
-	SceneManager::instance().changeScene("P4S");
+	//SceneManager::instance().changeScene("P4S");
 
-	gParticle = new Particle(Vector3D(0.0f, 0.0f, 0.0f),Vector3D(1.0f, 0.0f, 0.0f), Vector3D(0.0f,3.0f, 0.0f), 0.5f);
+	//gParticle = new Particle(Vector3D(0.0f, 0.0f, 0.0f),Vector3D(1.0f, 0.0f, 0.0f), Vector3D(0.0f,3.0f, 0.0f), 0.5f);
 	
 }
 
@@ -140,6 +150,8 @@ void stepPhysics(bool interactive, double t)
 	// This loop allows for multiple physics steps if the accumulated time exceeds the fixed timestep
 	while (gPhysicsTimeAccumulator >= gFixedTimestep)
 	{
+		gEscenaP5.update(static_cast<float>(gFixedTimestep));
+
 		// simulate() arranca la simulación de forma asíncrona en el hilo de físicas
 		gScene->simulate(static_cast<PxReal>(gFixedTimestep));
 		//actualizar la escena con el paso fijo
@@ -170,6 +182,9 @@ void cleanupPhysics(bool interactive)
 		delete gParticle;
 		gParticle = nullptr;
 	}
+
+	gEscenaP5.cleanup();
+	gEjerciciosP5.cleanup();
 
 	// Clean scene and dispatcher first to avoid memory leaks
 	if (gScene) {
@@ -215,8 +230,9 @@ void cleanupPhysics(bool interactive)
 void keyPress(unsigned char key, const PxTransform& camera)
 {
 	PX_UNUSED(camera);
-
-	SceneManager::instance().keyPress(key, camera);
+	gEscenaP5.keyPress(key);
+	gEjerciciosP5.keyPress(key);
+	//SceneManager::instance().keyPress(key, camera);
 }
 
 void onCollision(physx::PxActor* actor1, physx::PxActor* actor2)
