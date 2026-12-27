@@ -87,6 +87,11 @@ void EscenaSolidosRigidos::keyPress(unsigned char key)
 		// No lo añadimos al sistema (_sistema->agregar), asi que no queda registrado con ningun generador
 		// de fuerza: no recibira gravedad ni ninguna otra fuerza continua salvo lo que le apliquemos aqui.
 		_bloqueado->bloquearTraslacion();
+
+		{
+			Vector3 inercia = _bloqueado->comprobarDinamico()->getMassSpaceInertiaTensor();
+			std::cout << "Inercia automatica de physX: " << inercia.x << ", " << inercia.y << ", " << inercia.z << std::endl;
+		}
 		break;
 
 	case '8':
@@ -107,6 +112,11 @@ void EscenaSolidosRigidos::keyPress(unsigned char key)
 		}
 		// Tampoco se añade al sistema: sin gravedad ni ninguna otra fuerza continua salvo el par de la tecla 8.
 		_bloqueadoInerciaManual->bloquearTraslacion();
+
+		{
+			Vector3 inercia = _bloqueadoInerciaManual->comprobarDinamico()->getMassSpaceInertiaTensor();
+			std::cout << "Inercia calculada manualmente: " << inercia.x << ", " << inercia.y << ", " << inercia.z << std::endl;
+		}
 		break;
 	case 'V':
 		if (!_activa) break;
