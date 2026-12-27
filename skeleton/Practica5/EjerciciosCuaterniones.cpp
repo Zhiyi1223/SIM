@@ -234,13 +234,32 @@ PxQuat EjerciciosCuaterniones::ejercicio4()
 	// TODO: cuaternion (calculado a mano con la formula del angulo mitad) equivalente al ejercicio 1a.
 	// En este ejercicio construiremos el cuaternión usando directamente la definición de cuaternión.
 	// PxQuat(q.x, q.y, q.z, cos(theta/2.0f))
-	return PxQuat(PxIdentity); //Cambiar PxIdentity por el cuaternion definido.
+	float angulo = PxPi / 6.0f;
+	float mitad = angulo /2.0f;
+
+	float x = sin(mitad);
+	float y = 0.0f;
+	float z = 0.0f;
+	float w = cos(mitad);
+
+	return PxQuat(x, y, z, w);
 }
 
 PxQuat EjerciciosCuaterniones::ejercicio5()
 {
 	// TODO: angulos de Euler intrinsecos z-y-z equivalentes al ejercicio 1a (Ver ejercicio 2)
-	return PxQuat(PxIdentity); //Cambiar PxIdentity por el cuaternion definido.
+	float z1 = -PxPi /2.0f;
+	float y = PxPi /6.0f;
+	float z2 = PxPi /2.0f;
+
+	Vector3 ejeZ(0.0f, 0.0f,1.0f);
+	Vector3 ejeY(0.0f, 1.0f, 0.0f);
+
+	PxQuat q1(z1, ejeZ);
+	PxQuat q2(y, ejeY);
+	PxQuat q3(z2, ejeZ);
+
+	return q1 * q2 * q3;
 }
 
 PxQuat EjerciciosCuaterniones::ejercicio6()
@@ -249,7 +268,15 @@ PxQuat EjerciciosCuaterniones::ejercicio6()
 	// Una forma de hacerlo sería construir directamente un cuaternión con dicha matriz de rotación como en el ejercicio 1.
 	// Sin embargo en este ejercicio el objetivo es calcular el cuaternión a mano y luego comprobarlo aquí.
 	// PxQuat(q.x, q.y, q.z, cos(theta/2.0f))
-	return PxQuat(PxIdentity); //Cambiar PxIdentity por el cuaternion definido.
+	float angulo = PxPi /4.f;
+	float mitad = angulo /2.0f;
+
+	float x = 0.0f;
+	float y = 0.0f;
+	float z = sin(mitad);
+	float w = cos(mitad);
+
+	return PxQuat(x, y, z, w);
 }
 
 PxQuat EjerciciosCuaterniones::ejercicio7()
@@ -258,7 +285,19 @@ PxQuat EjerciciosCuaterniones::ejercicio7()
 	// Viendo los apuntes una matriz de rotación extrínsica es equivalente a R' = R2*R1
 	// Definir las matrices de rotación como el Ejercicio 1 y luego:
 	// PxMat33 mTotal = m2 * m1; //Usar mTotal para construir el cuaternión final.
-	return PxQuat(PxIdentity);
+	float anguloY = PxPi /7.2f;
+	float anguloX = PxPi /3.6f;
+
+	//1:25 grados alrededor de y
+	PxMat33 matrizY(Vector3(cos(anguloY), 0.0f, -sin(anguloY)),Vector3(0.0f, 1.0f, 0.0f),Vector3(sin(anguloY), 0.0f, cos(anguloY)));
+
+	//2: 50 grados alrededor de x
+	PxMat33 matrizX(Vector3(1.0f, 0.0f, 0.0f),Vector3(0.0f, cos(anguloX), sin(anguloX)),Vector3(0.0f, -sin(anguloX), cos(anguloX)));
+
+	//R2 * R1
+	PxMat33 matrizTotal = matrizX * matrizY;
+
+	return PxQuat(matrizTotal);
 }
 
 PxQuat EjerciciosCuaterniones::ejercicio8()
