@@ -303,17 +303,37 @@ PxQuat EjerciciosCuaterniones::ejercicio7()
 PxQuat EjerciciosCuaterniones::ejercicio8()
 {
 	// TODO: cuaternion que representa la misma rotacion que el ejercicio 7.
-	return PxQuat(PxIdentity);
+	float mitadY = (PxPi / 7.2f) /2.0f;
+	float mitadX = (PxPi / 3.6f) / 2.0f;
+
+	PxQuat qY(0.0f,sin(mitadY),0.0f,cos(mitadY));
+	PxQuat qX(sin(mitadX),0.0f,0.0f,cos(mitadX));
+
+	return qX * qY;
 }
 
 Vector3 EjerciciosCuaterniones::ejercicio9_1()
 {
 	// TODO: donde queda P=(10,20,30) tras rotarlo con el cuaternion Q=(0.98,0,0.22,0) del enunciado (w,x,y,z).
-	return Vector3(0.0f, 0.0f, 0.0f); //Devolver P rotado
+	// Cuaternion de rotacion en formato PhysX: x,y,z,w
+	PxQuat q(0.0f, 0.22f, 0.0f, 0.98f);
+	q.normalize();
+	//inicial
+	Vector3 p(10.0f, 20.0f, 30.0f);
+	PxQuat punto(p.x, p.y, p.z, 0.0f);
+
+	PxQuat inverso = q.getConjugate();
+
+	//Q * P * Q^-1
+	PxQuat resultado = q * punto * inverso;
+
+	return Vector3(resultado.x, resultado.y, resultado.z);
 }
 
 Vector3 EjerciciosCuaterniones::ejercicio9_2()
 {
 	// TODO: donde queda P=(0,0,0) tras la misma rotacion? Piensa por que pasa esto.
+	//Al aplicar cualquier rotación alrededor del origen,
+	//el punto que esta situado exactamente en el origen permanece en el mismo sitio.
 	return Vector3(0.0f, 0.0f, 0.0f); //Devolver P rotado
 }
