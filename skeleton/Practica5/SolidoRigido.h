@@ -27,6 +27,8 @@ public:
 	// Bloquea la traslacion del solido dejando libre la rotacion (aisla el efecto de un par).
 	void bloquearTraslacion();
 
+	void bloquearMovimiento2D();
+
 	static Vector3 calcularInerciaCaja(float masa, Vector3 mitades);
 
 	std::string _nombre;

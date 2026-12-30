@@ -21,17 +21,18 @@
 #include <iostream>
 // Para las escenas del curso, se incluyen los headers de las prácticas y la escena vacía
 #include "SceneManager.h"
-#include "EmptyScene.h"
-#include "P0S_Scene.h"
-#include "P1S.h"
-#include "P12S.h"
-#include "P2S.h"
-#include "P3S.h"
-#include "P4S.h"
-#include "DemoWind.h"
-#include "Particle.h"
-#include "Practica5/EscenaSolidosRigidos.h"
-#include "Practica5/EjerciciosCuaterniones.h"
+#include "ProyectoFinal/AngryBirdsScene.h"
+//#include "EmptyScene.h"
+//#include "P0S_Scene.h"
+//#include "P1S.h"
+//#include "P12S.h"
+//#include "P2S.h"
+//#include "P3S.h"
+//#include "P4S.h"
+//#include "DemoWind.h"
+//#include "Particle.h"
+//#include "Practica5/EscenaSolidosRigidos.h"
+//#include "Practica5/EjerciciosCuaterniones.h"
 
 #include <foundation/PxSimpleTypes.h>
 #include <PxPhysicsVersion.h> // <- Macros for PhysX version checking
@@ -60,15 +61,15 @@ PxScene*				gScene      = NULL;
 ContactReportCallback gContactReportCallback;
 
 //practica 1a
-Particle* gParticle = nullptr;
+//Particle* gParticle = nullptr;
 
 // Global variables for physics timing. We use a fixed timestep for physics simulation, and accumulate time to determine when to step the physics simulation.
 double gPhysicsTimeAccumulator = 0.0;
 const double gFixedTimestep = 1.0 / 60.0;
 
 //practica 5
-EscenaSolidosRigidos gEscenaP5;
-EjerciciosCuaterniones gEjerciciosP5;
+//EscenaSolidosRigidos gEscenaP5;
+//EjerciciosCuaterniones gEjerciciosP5;
 
 
 void initPhysics(bool interactive)
@@ -114,8 +115,13 @@ void initPhysics(bool interactive)
 	sceneDesc.simulationEventCallback = &gContactReportCallback;
 	gScene = gPhysics->createScene(sceneDesc);
 
-	gEscenaP5.init(gPhysics, gScene);
-	gEjerciciosP5.init(gPhysics, gScene);
+	// Inicializar el proyecto final
+
+	SceneManager::instance().registerScene<AngryBirdsScene>("AngryBirds");
+	SceneManager::instance().changeScene("AngryBirds");
+
+	/*gEscenaP5.init(gPhysics, gScene);
+	gEjerciciosP5.init(gPhysics, gScene);*/
 
 	// Registrar las prácticas/escenas del curso
 	//SceneManager::instance().registerScene<EmptyScene>("EscenaVacia");
@@ -150,25 +156,26 @@ void stepPhysics(bool interactive, double t)
 	// This loop allows for multiple physics steps if the accumulated time exceeds the fixed timestep
 	while (gPhysicsTimeAccumulator >= gFixedTimestep)
 	{
-		gEscenaP5.update(static_cast<float>(gFixedTimestep));
+		//gEscenaP5.update(static_cast<float>(gFixedTimestep));
+
+		//actualizar la escena con el paso fijo
+		SceneManager::instance().update(gFixedTimestep);
 
 		// simulate() arranca la simulación de forma asíncrona en el hilo de físicas
 		gScene->simulate(static_cast<PxReal>(gFixedTimestep));
-		//actualizar la escena con el paso fijo
-		SceneManager::instance().update(gFixedTimestep);
+
 		// fetchResults(true) bloquea el hilo de renderizado hasta que la física termine.
 		// En prácticas avanzadas es vital para que el renderizado no lea datos corruptos.
 		gScene->fetchResults(true);
 
 		gPhysicsTimeAccumulator -= gFixedTimestep;
 	}
-	
 
 	//llamar a integrate
-	if (gParticle != nullptr)
-	{
-		gParticle->integrateVerlet(t);
-	}
+	//if (gParticle != nullptr)
+	//{
+	//	gParticle->integrateVerlet(t);
+	//}
 }
 
 
@@ -177,14 +184,15 @@ void cleanupPhysics(bool interactive)
 {
 	PX_UNUSED(interactive);
 	 
-	if (gParticle != nullptr)
-	{
-		delete gParticle;
-		gParticle = nullptr;
-	}
+	//if (gParticle != nullptr)
+	//{
+	//	delete gParticle;
+	//	gParticle = nullptr;
+	//}
+	//gEscenaP5.cleanup();
+	//gEjerciciosP5.cleanup();
 
-	gEscenaP5.cleanup();
-	gEjerciciosP5.cleanup();
+	SceneManager::instance().cleanup();
 
 	// Clean scene and dispatcher first to avoid memory leaks
 	if (gScene) {
@@ -229,10 +237,10 @@ void cleanupPhysics(bool interactive)
 // Function called when a key is pressed
 void keyPress(unsigned char key, const PxTransform& camera)
 {
-	PX_UNUSED(camera);
+	/*PX_UNUSED(camera);
 	gEscenaP5.keyPress(key);
-	gEjerciciosP5.keyPress(key);
-	//SceneManager::instance().keyPress(key, camera);
+	gEjerciciosP5.keyPress(key);*/
+	SceneManager::instance().keyPress(key, camera);
 }
 
 void onCollision(physx::PxActor* actor1, physx::PxActor* actor2)

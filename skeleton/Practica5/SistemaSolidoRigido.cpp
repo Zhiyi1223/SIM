@@ -140,3 +140,23 @@ SolidoRigido* SistemaSolidoRigido::crearCajaDinamicaInerciaManual(PxPhysics* phy
 	RenderItem* ri = new RenderItem(forma, actor, color);
 	return new SolidoRigido(actor, ri, "caja_inercia", vidaMax);
 }
+
+SolidoRigido* SistemaSolidoRigido::crearEsferaDinamica(PxPhysics* physics,PxScene* scene,PxTransform pose,float radio,float densidad,Vector4 color,float vidaMax)
+{
+	PxRigidDynamic* actor = physics->createRigidDynamic(pose);
+
+	//Crear forma esferica
+	PxShape* forma = CreateShape(PxSphereGeometry(radio));
+	actor->attachShape(*forma);
+
+	//Calcular masa y tensor de inercia
+	PxRigidBodyExt::updateMassAndInertia(*actor, densidad);
+
+	//Desactivar la gravedad
+	actor->setActorFlag(PxActorFlag::eDISABLE_GRAVITY, true);
+
+	scene->addActor(*actor);
+
+	RenderItem* ri = new RenderItem(forma, actor, color);
+	return new SolidoRigido(actor, ri, "esfera", vidaMax);
+}

@@ -42,3 +42,13 @@ Vector3 SolidoRigido::calcularInerciaCaja(float masa, Vector3 mitades)
 
 	return Vector3(Ix, Iy, Iz);
 }
+
+void SolidoRigido::bloquearMovimiento2D()
+{
+	PxRigidDynamic* d = comprobarDinamico();
+
+	if (d)
+	{
+		d->setRigidDynamicLockFlags(PxRigidDynamicLockFlag::eLOCK_LINEAR_Z |PxRigidDynamicLockFlag::eLOCK_ANGULAR_X |PxRigidDynamicLockFlag::eLOCK_ANGULAR_Y);
+	}
+}
