@@ -13,7 +13,6 @@ AngryBirdsScene::AngryBirdsScene(std::string name): Scene(name),systemSR(nullptr
 
 AngryBirdsScene::~AngryBirdsScene()
 {
-    cleanup();
 }
 
 void AngryBirdsScene::init()

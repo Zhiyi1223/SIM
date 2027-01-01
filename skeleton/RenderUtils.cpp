@@ -149,9 +149,9 @@ void renderLoop()
 	glutMotionFunc(motionCallback);
 	motionCallback(0,0);
 
+	initPhysics(true);
 	atexit(exitCallback);
 
-	initPhysics(true);
 	glutMainLoop();
 }
 
