@@ -361,18 +361,44 @@ void AngryBirdsScene::update(double dt)
 
 void AngryBirdsScene::cleanup()
 {
-    if (systemSR != nullptr)
+    //Pajaro preparado
+    if (currentBird != nullptr)
     {
-        delete systemSR;
-        systemSR = nullptr;
+        delete currentBird;
+        currentBird = nullptr;
+    }
+    //Gomas
+    if (rubber1 != nullptr)
+    {
+        delete rubber1;
+        rubber1 = nullptr;
+    }
+    if (rubber2 != nullptr)
+    {
+        delete rubber2;
+        rubber2 = nullptr;
     }
 
+    //Previsualizacion
+    for (SolidoRigido* point : trajectoryPoints)
+    {
+        delete point;
+    }
+    trajectoryPoints.clear();
+
+    //Tirachinas
     for (SolidoRigido* pieza : tirachinas)
     {
         delete pieza;
     }
     tirachinas.clear();
 
+    //Suelo,bloques,enemigos y pajaros lanzados
+    if (systemSR != nullptr)
+    {
+        delete systemSR;
+        systemSR = nullptr;
+    }
 }
 
 void AngryBirdsScene::keyPress(unsigned char key,const physx::PxTransform& camera)
