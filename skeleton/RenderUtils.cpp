@@ -182,6 +182,7 @@ PxShape* CreateShape(const PxGeometry& geo, const PxMaterial* mat)
 	if (mat == nullptr)
 		mat = gMaterial; // Default material
 
-	PxShape* shape = gPhysics->createShape(geo, *mat);
+	//true: indicar q la forma sera exclusiva de un actor para modificar dimensiones y propiedades de colision despues de asociar al actor
+	PxShape* shape = gPhysics->createShape(geo, *mat, true);
 	return shape;
 }

@@ -102,7 +102,7 @@ void AngryBirdsScene::createBird()
     PxRigidDynamic* actor =currentBird->comprobarDinamico();
 
     //Mientras espera, pajaro es cinematico
-    actor->setRigidBodyFlag(PxRigidBodyFlag::eKINEMATIC,true);
+    actor->setActorFlag(PxActorFlag::eDISABLE_SIMULATION,true);
     updateBirdPosition();
 }
 
@@ -149,8 +149,10 @@ void AngryBirdsScene::launchBird()
 
     //Colocar el pajaro en el punto de salida
     actor->setGlobalPose(PxTransform(birdPosition));
-    actor->setRigidBodyFlag(PxRigidBodyFlag::eKINEMATIC,false);
+    actor->setActorFlag(PxActorFlag::eDISABLE_SIMULATION,false);
     actor->setLinearVelocity(direction * speed);
+
+    actor->wakeUp();
 
     systemSR->agregar(currentBird);
 
@@ -207,8 +209,8 @@ void AngryBirdsScene::createRubbers()
 {
     Vector4 color(0.15f, 0.10f, 0.08f, 1.0f);
 
-    rubber1 =SistemaSolidoRigido::crearCajaEstatica(gPhysics,gScene,PxTransform(birdPosition),Vector3(0.5f, 0.08f, 0.08f),color);
-    rubber2 = SistemaSolidoRigido::crearCajaEstatica(gPhysics, gScene, PxTransform(birdPosition), Vector3(0.5f, 0.08f, 0.08f), color);
+    rubber1 =SistemaSolidoRigido::crearCajaEstatica(gPhysics,gScene,PxTransform(birdPosition),Vector3(0.5f, 0.1f, 0.1f),color);
+    rubber2 = SistemaSolidoRigido::crearCajaEstatica(gPhysics, gScene, PxTransform(birdPosition), Vector3(0.5f, 0.1f, 0.1f), color);
 
     disableCollision(rubber1);
     disableCollision(rubber2);
@@ -240,7 +242,7 @@ void AngryBirdsScene::updateRubber(SolidoRigido* rubber,Vector3 start,Vector3 en
 
     if (shape != nullptr)
     {
-        shape->setGeometry(PxBoxGeometry(length / 2.0f,0.08f,0.08f));
+        shape->setGeometry(PxBoxGeometry(length / 2.0f,0.1f,0.1f));
     }
 }
 
@@ -262,7 +264,7 @@ void AngryBirdsScene::updateRubbers()
 void AngryBirdsScene::createTrajectory()
 {
     Vector4 color(1.0f, 1.0f, 1.0f, 1.0f);
-    const int numPoints = 30;
+    const int numPoints = 50;
 
     for (int i = 0; i < numPoints; i++)
     {
@@ -331,9 +333,16 @@ float AngryBirdsScene::getLaunchSpeed() const
 
 void AngryBirdsScene::disableCollision(SolidoRigido* solid)
 {
-    PxShape* shape = nullptr;
+    if (solid == nullptr)
+        return;
 
-    solid->getActor()->getShapes(&shape, 1);
+    PxRigidActor* actor = solid->getActor();
+
+    //Desactivar
+    actor->setActorFlag(PxActorFlag::eDISABLE_SIMULATION,true);
+
+    PxShape* shape = nullptr;
+    actor->getShapes(&shape, 1);
 
     if (shape != nullptr)
     {
@@ -382,7 +391,6 @@ void AngryBirdsScene::keyPress(unsigned char key,const physx::PxTransform& camer
         if (launchAngle > 70.0f)
             launchAngle = 70.0f;
 
-        std::cout << "Angulo: " << launchAngle << "\n";
         break;
 
     case 'X':
@@ -391,7 +399,6 @@ void AngryBirdsScene::keyPress(unsigned char key,const physx::PxTransform& camer
         if (launchAngle < 10.0f)
             launchAngle = 10.0f;
 
-        std::cout << "Angulo: " << launchAngle << "\n";
         break;
 
     case 'C':
@@ -400,7 +407,6 @@ void AngryBirdsScene::keyPress(unsigned char key,const physx::PxTransform& camer
         if (stretch > 3.0f)
             stretch = 3.0f;
 
-        std::cout << "Velocidad: " << stretch << "\n";
         break;
 
     case 'V':
@@ -409,7 +415,6 @@ void AngryBirdsScene::keyPress(unsigned char key,const physx::PxTransform& camer
         if (stretch < 0.5f)
             stretch = 0.5f;
 
-        std::cout << "Velocidad: " << stretch << "\n";
         break;
 
     case 'R':
@@ -424,4 +429,6 @@ void AngryBirdsScene::keyPress(unsigned char key,const physx::PxTransform& camer
     updateBirdPosition();
     updateRubbers();
     updateTrajectory();
+
+    std::cout << "Angulo: " << launchAngle<< " | Estiramiento: " << stretch<< " | Velocidad: " << getLaunchSpeed()<< "\n";
 }
