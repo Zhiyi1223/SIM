@@ -43,6 +43,7 @@
     <ClCompile Include="Practica5\TorbellinoSR.cpp" />
     <ClCompile Include="Practica5\VientoSR.cpp" />
     <ClCompile Include="ProyectoFinal\AngryBirdsScene.cpp" />
+    <ClCompile Include="Practica5\MuelleSR.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="core.hpp" />
@@ -90,6 +91,7 @@
     <ClInclude Include="Practica5\TorbellinoSR.h" />
     <ClInclude Include="Practica5\VientoSR.h" />
     <ClInclude Include="ProyectoFinal\AngryBirdsScene.h" />
+    <ClInclude Include="Practica5\MuelleSR.h" />
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Render">

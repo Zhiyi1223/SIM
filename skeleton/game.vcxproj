@@ -262,6 +262,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="AnchoredSpringForceGenerator.cpp" />
+    <ClCompile Include="Practica5\MuelleSR.cpp" />
     <ClCompile Include="ProyectoFinal\AngryBirdsScene.cpp" />
     <ClCompile Include="BuoyancyGenerator.cpp" />
     <ClCompile Include="callbacks.cpp" />
@@ -302,6 +303,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AnchoredSpringForceGenerator.h" />
+    <ClInclude Include="Practica5\MuelleSR.h" />
     <ClInclude Include="ProyectoFinal\AngryBirdsScene.h" />
     <ClInclude Include="BuoyancyGenerator.h" />
     <ClInclude Include="callbacks.hpp" />

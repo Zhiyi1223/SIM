@@ -1,6 +1,7 @@
 #pragma once
 #include "../Scene.h"
 #include "../Practica5/SistemaSolidoRigido.h"
+#include "../Practica5/MuelleSR.h"
 
 class AngryBirdsScene :public Scene
 {
@@ -63,5 +64,18 @@ private:
     //Desactivar colisiones de elementos decorativos
     void disableCollision(SolidoRigido* solid);
 
+    enum class LaunchState
+    {
+        AIMING,
+        RELEASING,
+        FLYING
+    };
+
+    LaunchState launchState;
+    MuelleSR* spring;
+    Vector3 releaseDirection;
+
+    void updateSpring();
+    void finishLaunch();
 };
 

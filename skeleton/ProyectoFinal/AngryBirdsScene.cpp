@@ -9,7 +9,8 @@ extern PxScene* gScene;
 
 AngryBirdsScene::AngryBirdsScene(std::string name): 
     Scene(name),systemSR(nullptr),birdPosition(-12.0f, 4.0f, 0.0f),launchAngle(35.0f), stretch(2.0f),
-    springK(350.0f),currentBird(nullptr),rubber1(nullptr),rubber2(nullptr)
+    springK(350.0f),currentBird(nullptr),rubber1(nullptr),rubber2(nullptr), launchState(LaunchState::AIMING),
+    spring(nullptr),releaseDirection(1.0f, 0.0f, 0.0f)
 {
 }
 
@@ -22,6 +23,9 @@ void AngryBirdsScene::init()
     systemSR = new SistemaSolidoRigido(gPhysics, gScene);
     systemSR->activarGeneracion(false);
     systemSR->activarGravedad(true);
+
+    spring = new MuelleSR(birdPosition, springK);
+    launchState = LaunchState::AIMING;
 
     //Crear el escenario
     createGround();
@@ -127,7 +131,7 @@ void AngryBirdsScene::createEnemies()
 
 void AngryBirdsScene::updateBirdPosition()
 {
-    if (currentBird == nullptr)
+    if (currentBird == nullptr ||launchState != LaunchState::AIMING)
         return;
 
     Vector3 direction = getLaunchDirection();
@@ -139,35 +143,28 @@ void AngryBirdsScene::updateBirdPosition()
 
 void AngryBirdsScene::launchBird()
 {
-    if (currentBird == nullptr)
+    if (currentBird == nullptr ||launchState != LaunchState::AIMING)
         return;
 
-    Vector3 direction = getLaunchDirection();
-    float speed = getLaunchSpeed();
+    releaseDirection = getLaunchDirection();
 
     PxRigidDynamic* actor =currentBird->comprobarDinamico();
 
-    //Colocar el pajaro en el punto de salida
-    actor->setGlobalPose(PxTransform(birdPosition));
-    actor->setActorFlag(PxActorFlag::eDISABLE_SIMULATION,false);
-    actor->setLinearVelocity(direction * speed);
+    //Reactivar la simulacion
+    actor->setActorFlag(PxActorFlag::eDISABLE_SIMULATION, false);
+    actor->setRigidBodyFlag(PxRigidBodyFlag::eKINEMATIC, false);
 
-    actor->wakeUp();
+    //Durante la contraccion solo actua el muelle
+    actor->setActorFlag(PxActorFlag::eDISABLE_GRAVITY, true);
 
-    systemSR->agregar(currentBird);
+    actor->setLinearVelocity(Vector3(0, 0, 0));
+    actor->setAngularVelocity(Vector3(0, 0, 0));
 
-    currentBird = nullptr;
+    actor->setLinearDamping(0.0f);
 
-    std::cout << "\nPajaro lanzado\n";
-    std::cout << "Angulo: " << launchAngle << "\n";
-    std::cout << "Estiramiento: " << stretch << "\n";
-    std::cout << "Velocidad: " << speed << "\n";
+    launchState = LaunchState::RELEASING;
 
-    //siguiente pajaro
-    createBird();
-
-    updateRubbers();
-    updateTrajectory();
+    std::cout << "\nContrayendo tirachinas...\n";
 }
 
 void AngryBirdsScene::crearTirachinas()
@@ -301,6 +298,58 @@ void AngryBirdsScene::updateTrajectory()
     }
 }
 
+void AngryBirdsScene::updateSpring()
+{
+    if (currentBird == nullptr ||launchState != LaunchState::RELEASING)
+    {
+        return;
+    }
+
+    Vector3 displacement =birdPosition - currentBird->getPosicion();
+    float distance =displacement.dot(releaseDirection);
+
+    //Comprobar si ha alcanzado o superado el punto de equilibrio
+    if (distance <= 0.0f)
+    {
+        finishLaunch();
+    }
+    else
+    {
+        spring->updateForce(currentBird);
+    }
+}
+
+void AngryBirdsScene::finishLaunch()
+{
+    if (currentBird == nullptr)
+        return;
+
+    PxRigidDynamic* actor =currentBird->comprobarDinamico();
+
+    //Vel conseguida mediante el muelle
+    Vector3 velocity = actor->getLinearVelocity();
+
+    std::cout << "Velocidad real: "<< velocity.magnitude() << "\n";
+    std::cout << "Velocidad teorica: "<< getLaunchSpeed() << "\n";
+
+    //Comenzar el vuelo desde el punto de equilibrio
+    actor->setGlobalPose(PxTransform(birdPosition));
+
+    //Registrar para aplicar la gravedad manual
+    systemSR->agregar(currentBird);
+
+    launchState = LaunchState::FLYING;
+
+    currentBird = nullptr;
+    //siguiente pajaro
+    createBird();
+
+    launchState = LaunchState::AIMING;
+
+    updateRubbers();
+    updateTrajectory();
+}
+
 //Direccion mediante cuaternion manual
 Vector3 AngryBirdsScene::getLaunchDirection() const
 {
@@ -353,6 +402,14 @@ void AngryBirdsScene::disableCollision(SolidoRigido* solid)
 
 void AngryBirdsScene::update(double dt)
 {
+    //Aplicar fuerza del muelle
+    if (launchState == LaunchState::RELEASING)
+    {
+        updateSpring();
+        updateRubbers();
+    }
+
+    //Actualizar solidos rigidos
     if (systemSR != nullptr)
     {
         systemSR->update(static_cast<float>(dt));
@@ -399,12 +456,22 @@ void AngryBirdsScene::cleanup()
         delete systemSR;
         systemSR = nullptr;
     }
+
+    if (spring != nullptr)
+    {
+        delete spring;
+        spring = nullptr;
+    }
 }
 
 void AngryBirdsScene::keyPress(unsigned char key,const physx::PxTransform& camera)
 {
     PX_UNUSED(camera);
-
+    if (launchState == LaunchState::RELEASING &&
+        toupper(key) != 'R')
+    {
+        return;
+    }
     switch (toupper(key))
     {
     case ' ':
