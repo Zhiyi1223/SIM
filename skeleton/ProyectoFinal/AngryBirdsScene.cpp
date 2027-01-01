@@ -7,7 +7,9 @@
 extern PxPhysics* gPhysics;
 extern PxScene* gScene;
 
-AngryBirdsScene::AngryBirdsScene(std::string name): Scene(name),systemSR(nullptr),birdPosition(-10.0f, 3.0f, 0.0f),launchAngle(35.0f),launchSpeed(18.0f)
+AngryBirdsScene::AngryBirdsScene(std::string name): 
+    Scene(name),systemSR(nullptr),birdPosition(-12.0f, 4.0f, 0.0f),launchAngle(35.0f), stretch(2.0f),
+    springK(350.0f),currentBird(nullptr),rubber1(nullptr),rubber2(nullptr)
 {
 }
 
@@ -25,13 +27,19 @@ void AngryBirdsScene::init()
     createGround();
     createStructure();
     createEnemies();
+    //Tirachinas y pajaro
+    crearTirachinas();
+    createBird();
 
-    std::cout << "\n===== PHYSICS BIRDS =====\n";
-    std::cout << "ESPACIO: Lanzar pajaro\n";
-    std::cout << "W/S: Cambiar angulo\n";
-    std::cout << "A/D: Cambiar velocidad\n";
+    createRubbers();
+    createTrajectory();
+
+    std::cout << "\n----- PHYSICS BIRDS -----\n";
+    std::cout << "Espacio: Lanzar pajaro\n";
+    std::cout << "Z/X: Cambiar angulo\n";
+    std::cout << "C/V: Cambiar velocidad\n";
     std::cout << "R: Reiniciar nivel\n";
-    std::cout << "=========================\n";
+    std::cout << "-----------------------------\n";
 }
 
 void AngryBirdsScene::createGround()
@@ -83,6 +91,21 @@ void AngryBirdsScene::createStructure()
     createBlock(Vector3(8.0f, 9.5f, 0.0f),Vector3(3.5f, 0.5f, 0.8f),woodDensity,woodColor);
 }
 
+void AngryBirdsScene::createBird()
+{
+    Vector4 birdColor(0.9f, 0.1f, 0.1f, 1.0f);
+
+    currentBird =SistemaSolidoRigido::crearEsferaDinamica(gPhysics,gScene,PxTransform(birdPosition),0.8f,2.0f,birdColor);
+    currentBird->_nombre = "pajaro";
+    currentBird->bloquearMovimiento2D();
+
+    PxRigidDynamic* actor =currentBird->comprobarDinamico();
+
+    //Mientras espera, pajaro es cinematico
+    actor->setRigidBodyFlag(PxRigidBodyFlag::eKINEMATIC,true);
+    updateBirdPosition();
+}
+
 void AngryBirdsScene::createEnemies()
 {
     Vector4 enemyColor(0.4f, 0.85f, 0.2f, 1.0f);
@@ -102,49 +125,221 @@ void AngryBirdsScene::createEnemies()
     systemSR->agregar(enemy2);
 }
 
+void AngryBirdsScene::updateBirdPosition()
+{
+    if (currentBird == nullptr)
+        return;
+
+    Vector3 direction = getLaunchDirection();
+
+    //Desplazar el pajaro en dir contraria al tiro
+    Vector3 position =birdPosition - direction * stretch;
+    currentBird->getActor()->setGlobalPose(PxTransform(position));
+}
+
 void AngryBirdsScene::launchBird()
 {
-    Vector4 birdColor(0.9f, 0.1f, 0.1f, 1.0f);
+    if (currentBird == nullptr)
+        return;
 
-    // Crear el pajaro como una esfera dinamica
-    SolidoRigido* bird =
-        SistemaSolidoRigido::crearEsferaDinamica(
-            gPhysics,
-            gScene,
-            PxTransform(birdPosition),
-            0.8f,
-            2.0f,
-            birdColor,
-            10.0f
-        );
+    Vector3 direction = getLaunchDirection();
+    float speed = getLaunchSpeed();
 
-    bird->_nombre = "pajaro";
+    PxRigidDynamic* actor =currentBird->comprobarDinamico();
 
-    bird->bloquearMovimiento2D();
+    //Colocar el pajaro en el punto de salida
+    actor->setGlobalPose(PxTransform(birdPosition));
+    actor->setRigidBodyFlag(PxRigidBodyFlag::eKINEMATIC,false);
+    actor->setLinearVelocity(direction * speed);
 
-    // Convertir el angulo de grados a radianes
+    systemSR->agregar(currentBird);
+
+    currentBird = nullptr;
+
+    std::cout << "\nPajaro lanzado\n";
+    std::cout << "Angulo: " << launchAngle << "\n";
+    std::cout << "Estiramiento: " << stretch << "\n";
+    std::cout << "Velocidad: " << speed << "\n";
+
+    //siguiente pajaro
+    createBird();
+
+    updateRubbers();
+    updateTrajectory();
+}
+
+void AngryBirdsScene::crearTirachinas()
+{
+    Vector4 madera(0.65f, 0.40f, 0.18f, 1.0f);
+
+    float x = birdPosition.x;
+
+    //Base vertical
+    SolidoRigido* base = SistemaSolidoRigido::crearCajaEstatica(
+        gPhysics, gScene, PxTransform(Vector3(x, 1.1f, 0.0f)), Vector3(0.3f, 1.1f, 0.3f), madera);
+
+    tirachinas.push_back(base);
+
+    float angle = 30.0f * PxPi / 180.0f;
+
+    PxQuat rot1(angle, Vector3(1, 0, 0));
+    PxQuat rot2(-angle, Vector3(1, 0, 0));
+
+    //Brazo delantero
+    SolidoRigido* brazo1 = SistemaSolidoRigido::crearCajaEstatica(
+        gPhysics, gScene, PxTransform(Vector3(x, 3.1f, 0.55f), rot1), Vector3(0.25f, 1.1f, 0.25f), madera);
+
+    tirachinas.push_back(brazo1);
+
+    //Brazo trasero
+    SolidoRigido* brazo2 = SistemaSolidoRigido::crearCajaEstatica(
+        gPhysics, gScene, PxTransform(Vector3(x, 3.1f, -0.55f), rot2), Vector3(0.25f, 1.1f, 0.25f), madera);
+
+    tirachinas.push_back(brazo2);
+
+    for (SolidoRigido* pieza : tirachinas)
+    {
+        disableCollision(pieza);
+    }
+}
+
+void AngryBirdsScene::createRubbers()
+{
+    Vector4 color(0.15f, 0.10f, 0.08f, 1.0f);
+
+    rubber1 =SistemaSolidoRigido::crearCajaEstatica(gPhysics,gScene,PxTransform(birdPosition),Vector3(0.5f, 0.08f, 0.08f),color);
+    rubber2 = SistemaSolidoRigido::crearCajaEstatica(gPhysics, gScene, PxTransform(birdPosition), Vector3(0.5f, 0.08f, 0.08f), color);
+
+    disableCollision(rubber1);
+    disableCollision(rubber2);
+
+    updateRubbers();
+}
+
+void AngryBirdsScene::updateRubber(SolidoRigido* rubber,Vector3 start,Vector3 end)
+{
+    Vector3 difference = end - start;
+
+    float length = difference.magnitude();
+
+    if (length < 0.001f)
+        return;
+
+    Vector3 direction = difference.getNormalized();
+
+    //Punto medio
+    Vector3 center = (start + end) * 0.5f;
+
+    //Rot desde el eje X hasta la direccion de la goma
+    PxQuat rotation = PxShortestRotation(Vector3(1, 0, 0),direction);
+
+    rubber->getActor()->setGlobalPose(PxTransform(center, rotation));
+
+    PxShape* shape = nullptr;
+    rubber->getActor()->getShapes(&shape, 1);
+
+    if (shape != nullptr)
+    {
+        shape->setGeometry(PxBoxGeometry(length / 2.0f,0.08f,0.08f));
+    }
+}
+
+void AngryBirdsScene::updateRubbers()
+{
+    if (currentBird == nullptr ||rubber1 == nullptr ||rubber2 == nullptr)
+    {
+        return;
+    }
+
+    Vector3 anchor1 =birdPosition + Vector3(0, 0, 1.1f);
+    Vector3 anchor2 =birdPosition + Vector3(0, 0, -1.1f);
+    Vector3 birdPos = currentBird->getPosicion();
+
+    updateRubber(rubber1, anchor1, birdPos);
+    updateRubber(rubber2, anchor2, birdPos);
+}
+
+void AngryBirdsScene::createTrajectory()
+{
+    Vector4 color(1.0f, 1.0f, 1.0f, 1.0f);
+    const int numPoints = 30;
+
+    for (int i = 0; i < numPoints; i++)
+    {
+        SolidoRigido* point =SistemaSolidoRigido::crearCajaEstatica(gPhysics,gScene,PxTransform(birdPosition),Vector3(0.09f, 0.09f, 0.09f),color);
+        disableCollision(point);
+        trajectoryPoints.push_back(point);
+    }
+
+    updateTrajectory();
+}
+
+void AngryBirdsScene::updateTrajectory()
+{
+    Vector3 direction = getLaunchDirection();
+    float speed = getLaunchSpeed();
+    Vector3 velocity = direction * speed;
+
+    Vector3 gravity(0.0f, -9.8f, 0.0f);
+    float timeStep = 0.08f;
+
+    for (int i = 0; i < trajectoryPoints.size(); i++)
+    {
+        float t = (i + 1) * timeStep;
+
+        //movimiento parabolico
+        Vector3 position =birdPosition +velocity * t +gravity * (0.5f * t * t);
+
+        //Ocultar puntos que salen del escenario
+        if (position.y < 0.8f ||position.x > 20.0f)
+        {
+            position = Vector3(0, -100.0f, 0);
+        }
+        trajectoryPoints[i]->getActor()->setGlobalPose(PxTransform(position));
+    }
+}
+
+//Direccion mediante cuaternion manual
+Vector3 AngryBirdsScene::getLaunchDirection() const
+{
     float angleRad = launchAngle * PxPi / 180.0f;
+    float halfAngle = angleRad / 2.0f;
 
-    // Calcular la direccion de lanzamiento
-    Vector3 direction(
-        cosf(angleRad),
-        sinf(angleRad),
-        0.0f
-    );
+    float x = 0.0f;
+    float y = 0.0f;
+    float z = sinf(halfAngle);
+    float w = cosf(halfAngle);
 
-    // Obtener el actor dinamico
-    PxRigidDynamic* actor = bird->comprobarDinamico();
+    PxQuat rotation(x, y, z, w);
 
-    // Asignar la velocidad inicial
-    actor->setLinearVelocity(direction * launchSpeed);
+    //Dir horizontal
+    Vector3 direction(1.0f, 0.0f, 0.0f);
 
-    // Registrar el pajaro en el sistema
-    systemSR->agregar(bird);
+    //Rotar la dir alrededor de Z
+    return rotation.rotate(direction);
+}
 
-    std::cout << "Pajaro lanzado\n";
-    std::cout << "Angulo: " << launchAngle << " grados\n";
-    std::cout << "Velocidad: " << launchSpeed << " m/s\n";
-    std::cout << "Masa: " << actor->getMass() << " kg\n";
+float AngryBirdsScene::getLaunchSpeed() const
+{
+    if (currentBird == nullptr)
+        return 0.0f;
+
+    float mass =currentBird->comprobarDinamico()->getMass();
+
+    return stretch * sqrtf(springK / mass);
+}
+
+void AngryBirdsScene::disableCollision(SolidoRigido* solid)
+{
+    PxShape* shape = nullptr;
+
+    solid->getActor()->getShapes(&shape, 1);
+
+    if (shape != nullptr)
+    {
+        shape->setFlag(PxShapeFlag::eSIMULATION_SHAPE,false);
+        shape->setFlag(PxShapeFlag::eSCENE_QUERY_SHAPE,false);
+    }
 }
 
 void AngryBirdsScene::update(double dt)
@@ -162,11 +357,16 @@ void AngryBirdsScene::cleanup()
         delete systemSR;
         systemSR = nullptr;
     }
+
+    for (SolidoRigido* pieza : tirachinas)
+    {
+        delete pieza;
+    }
+    tirachinas.clear();
+
 }
 
-void AngryBirdsScene::keyPress(
-    unsigned char key,
-    const physx::PxTransform& camera)
+void AngryBirdsScene::keyPress(unsigned char key,const physx::PxTransform& camera)
 {
     PX_UNUSED(camera);
 
@@ -179,8 +379,8 @@ void AngryBirdsScene::keyPress(
     case 'Z':
         launchAngle += 5.0f;
 
-        if (launchAngle > 80.0f)
-            launchAngle = 80.0f;
+        if (launchAngle > 70.0f)
+            launchAngle = 70.0f;
 
         std::cout << "Angulo: " << launchAngle << "\n";
         break;
@@ -195,21 +395,21 @@ void AngryBirdsScene::keyPress(
         break;
 
     case 'C':
-        launchSpeed += 1.0f;
+        stretch += 0.25f;
 
-        if (launchSpeed > 30.0f)
-            launchSpeed = 30.0f;
+        if (stretch > 3.0f)
+            stretch = 3.0f;
 
-        std::cout << "Velocidad: " << launchSpeed << "\n";
+        std::cout << "Velocidad: " << stretch << "\n";
         break;
 
     case 'V':
-        launchSpeed -= 1.0f;
+        stretch -= 0.25f;
 
-        if (launchSpeed < 5.0f)
-            launchSpeed = 5.0f;
+        if (stretch < 0.5f)
+            stretch = 0.5f;
 
-        std::cout << "Velocidad: " << launchSpeed << "\n";
+        std::cout << "Velocidad: " << stretch << "\n";
         break;
 
     case 'R':
@@ -219,4 +419,9 @@ void AngryBirdsScene::keyPress(
     default:
         break;
     }
+
+    //Actualizar los elementos del lanzamiento
+    updateBirdPosition();
+    updateRubbers();
+    updateTrajectory();
 }

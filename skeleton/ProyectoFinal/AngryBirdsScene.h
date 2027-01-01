@@ -17,19 +17,51 @@ private:
 
     SistemaSolidoRigido* systemSR;
 
-    //Propiedades iniciales del lanzamiento
+    //Propiedades del lanzamiento
     Vector3 birdPosition;
     float launchAngle;
-    float launchSpeed;
+    float stretch;
+    float springK;
 
-    //Elementos del escenario
+    //Pajaro preparado para lanzar
+    SolidoRigido* currentBird;
+
+    //Gomas del tirachinas
+    SolidoRigido* rubber1;
+    SolidoRigido* rubber2;
+
+    std::vector<SolidoRigido*> tirachinas;
+    std::vector<SolidoRigido*> trajectoryPoints;
+
+    //Creacion del escenario
     void createGround();
     void createStructure();
     void createEnemies();
 
-    //Bloque de la estructura
     void createBlock(Vector3 position,Vector3 halfSize,float density,Vector4 color);
 
+    //Tirachinas
+    void crearTirachinas();
+    void createRubbers();
+    void updateRubbers();
+
+    void updateRubber(SolidoRigido* rubber,Vector3 start,Vector3 end);
+
+    //Pajaro
+    void createBird();
+    void updateBirdPosition();
     void launchBird();
+
+    //Calculos del lanzamiento
+    Vector3 getLaunchDirection() const;
+    float getLaunchSpeed() const;
+
+    //Previsualizacion
+    void createTrajectory();
+    void updateTrajectory();
+
+    //Desactivar colisiones de elementos decorativos
+    void disableCollision(SolidoRigido* solid);
+
 };
 
